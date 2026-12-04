@@ -1,0 +1,34 @@
+<div class="cabecera">
+  <h2>Categorías</h2>
+  <a class="btn" routerLink="/categorias/nueva">Nueva categoría</a>
+</div>
+
+<app-alerta [mensaje]="error()" (cerrar)="error.set('')" />
+
+@if (cargando()) { <p>Cargando...</p> }
+
+@if (!cargando() && categorias().length === 0 && !error()) {
+  <p>No hay categorías registradas.</p>
+}
+
+@if (categorias().length > 0) {
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      @for (c of categorias(); track c.id) {
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.nombre }}</td>
+          <td class="acciones">
+            <a class="btn sec" [routerLink]="['/categorias', c.id, 'editar']">Editar</a>
+            @if (auth.esAdmin()) {
+              <button type="button" class="btn peligro" (click)="eliminar(c)">Eliminar</button>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Producto } from '../../core/models/models';
+import { AuthService } from '../../core/services/auth.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { AlertaComponent } from '../../shared/alerta/alerta.component';
 import { ProductoFilaComponent } from './producto-fila.component';
@@ -13,6 +14,7 @@ import { ProductoFilaComponent } from './producto-fila.component';
 })
 export class ProductoListComponent {
   private service = inject(ProductoService);
+  auth = inject(AuthService);
 
   productos = signal<Producto[]>([]);
   error = signal('');
@@ -26,7 +28,7 @@ export class ProductoListComponent {
     this.cargando.set(true);
     this.service.listar().subscribe({
       next: (data) => {
-        this.productos.set(data);
+        this.productos.set([...data].sort((a, b) => (a.id ?? 0) - (b.id ?? 0)));
         this.cargando.set(false);
       },
       error: (e: Error) => {

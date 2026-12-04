@@ -1,0 +1,19 @@
+<section class="formulario">
+  <h2>{{ id ? 'Editar categoría' : 'Nueva categoría' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <label for="nombre">Nombre</label>
+    <input id="nombre" formControlName="nombre" [class.invalido]="nombreInvalido" />
+    @if (nombreInvalido) {
+      <p class="error">El nombre es obligatorio (2 a 80 caracteres).</p>
+    }
+
+    <app-alerta [mensaje]="error()" (cerrar)="error.set('')" />
+
+    <div class="botones">
+      <button class="btn" type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : 'Guardar' }}
+      </button>
+      <a class="btn sec" routerLink="/categorias">Cancelar</a>
+    </div>
+  </form>
+</section>

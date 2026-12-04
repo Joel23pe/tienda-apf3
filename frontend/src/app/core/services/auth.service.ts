@@ -31,6 +31,21 @@ export class AuthService {
     return localStorage.getItem(this.KEY);
   }
 
+  /** Rol leído del claim "rol" del JWT (ej. ROLE_ADMIN) o null si no hay sesión. */
+  get rol(): string | null {
+    const t = this.token;
+    if (!t) return null;
+    try {
+      return JSON.parse(atob(t.split('.')[1])).rol ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  esAdmin(): boolean {
+    return this.rol === 'ROLE_ADMIN';
+  }
+
   isLoggedIn(): boolean {
     const t = this.token;
     if (!t) return false;

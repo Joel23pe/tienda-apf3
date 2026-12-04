@@ -18,7 +18,7 @@
     </thead>
     <tbody>
       @for (p of productos(); track p.id) {
-        <tr app-producto-fila [producto]="p" (eliminar)="eliminar($event)"></tr>
+        <tr app-producto-fila [producto]="p" [puedeEliminar]="auth.esAdmin()" (eliminar)="eliminar($event)"></tr>
       }
     </tbody>
   </table>

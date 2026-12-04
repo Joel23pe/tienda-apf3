@@ -10,5 +10,6 @@ import { Producto } from '../../core/models/models';
 })
 export class ProductoFilaComponent {
   @Input({ required: true }) producto!: Producto;
+  @Input() puedeEliminar = false;
   @Output() eliminar = new EventEmitter<Producto>();
 }

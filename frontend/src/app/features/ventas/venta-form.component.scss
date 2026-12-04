@@ -1,0 +1,32 @@
+@use '../../../styles/variables' as v;
+
+:host { display: block; }
+
+.formulario {
+  @include v.tarjeta;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.linea {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.campo { flex: 2; min-width: 160px; &.corto { flex: 1; min-width: 100px; } }
+
+select {
+  width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box;
+  border: 1px solid #cbd5e1; border-radius: 6px;
+  &.invalido { border-color: v.$peligro; }
+}
+
+.subtotal { margin: 12px 0 0; font-weight: bold; }
+.quitar { margin-top: 32px; }
+.total { text-align: right; font-size: 1.2rem; margin-top: 16px; }
+.botones { display: flex; gap: 8px; margin-top: 16px; }
+a.btn { text-decoration: none; display: inline-block; }

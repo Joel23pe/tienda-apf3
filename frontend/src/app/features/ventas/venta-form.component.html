@@ -1,0 +1,50 @@
+<section class="formulario">
+  <h2>Registrar venta</h2>
+  <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+    <div formArrayName="items">
+      @for (linea of items.controls; track linea; let i = $index) {
+        <div class="linea" [formGroupName]="i">
+          <div class="campo">
+            <label [for]="'prod' + i">Producto</label>
+            <select [id]="'prod' + i" formControlName="productoId" [class.invalido]="invalida(i, 'productoId')">
+              <option [ngValue]="0" disabled>Seleccione...</option>
+              @for (p of productos(); track p.id) {
+                <option [ngValue]="p.id">{{ p.nombre }} (stock {{ p.stock }})</option>
+              }
+            </select>
+            @if (invalida(i, 'productoId')) { <p class="error">Seleccione un producto.</p> }
+          </div>
+
+          <div class="campo corto">
+            <label [for]="'cant' + i">Cantidad</label>
+            <input [id]="'cant' + i" type="number" formControlName="cantidad" [class.invalido]="invalida(i, 'cantidad') || excedeStock(i)" />
+            @if (invalida(i, 'cantidad')) { <p class="error">Entero mayor o igual a 1.</p> }
+            @if (excedeStock(i)) { <p class="error">Supera el stock disponible.</p> }
+          </div>
+
+          <div class="campo corto">
+            <label>Subtotal</label>
+            <p class="subtotal">{{ subtotal(i) | currency: 'PEN' : 'S/ ' }}</p>
+          </div>
+
+          <button type="button" class="btn peligro quitar" (click)="quitarLinea(i)" [disabled]="items.length === 1">
+            Quitar
+          </button>
+        </div>
+      }
+    </div>
+
+    <button type="button" class="btn sec" (click)="agregarLinea()">+ Agregar producto</button>
+
+    <p class="total">Total: <strong>{{ total | currency: 'PEN' : 'S/ ' }}</strong></p>
+
+    <app-alerta [mensaje]="error()" (cerrar)="error.set('')" />
+
+    <div class="botones">
+      <button class="btn" type="submit" [disabled]="guardando()">
+        {{ guardando() ? 'Registrando...' : 'Registrar venta' }}
+      </button>
+      <a class="btn sec" routerLink="/ventas">Cancelar</a>
+    </div>
+  </form>
+</section>

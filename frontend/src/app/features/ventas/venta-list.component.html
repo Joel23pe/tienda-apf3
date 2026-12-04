@@ -1,0 +1,47 @@
+<div class="cabecera">
+  <h2>Ventas</h2>
+  <a class="btn" routerLink="/ventas/nueva">Registrar venta</a>
+</div>
+
+<app-alerta [mensaje]="error()" (cerrar)="error.set('')" />
+
+@if (cargando()) { <p>Cargando...</p> }
+
+@if (!cargando() && ventas().length === 0 && !error()) {
+  <p>No hay ventas registradas.</p>
+}
+
+@for (v of ventas(); track v.id) {
+  <article class="venta">
+    <header class="maestro">
+      <div>
+        <strong>Venta #{{ v.id }}</strong>
+        <span class="meta">{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ v.usuario }}</span>
+      </div>
+      <div class="derecha">
+        <strong>{{ v.total | currency: 'PEN' : 'S/ ' }}</strong>
+        <button type="button" class="btn sec" (click)="alternar(v.id)">
+          {{ abierta() === v.id ? 'Ocultar detalle' : 'Ver detalle' }}
+        </button>
+      </div>
+    </header>
+
+    @if (abierta() === v.id) {
+      <table class="detalle">
+        <thead>
+          <tr><th>Producto</th><th>Cantidad</th><th>P. unitario</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody>
+          @for (d of v.detalles; track d.id) {
+            <tr>
+              <td>{{ d.producto.nombre }}</td>
+              <td>{{ d.cantidad }}</td>
+              <td>{{ d.precioUnitario | currency: 'PEN' : 'S/ ' }}</td>
+              <td>{{ d.subtotal | currency: 'PEN' : 'S/ ' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </article>
+}

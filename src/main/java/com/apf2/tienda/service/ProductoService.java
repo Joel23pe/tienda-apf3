@@ -46,7 +46,11 @@ public class ProductoService {
         p.setNombre(datos.getNombre());
         p.setPrecio(datos.getPrecio());
         p.setStock(datos.getStock());
-        p.setCategoria(datos.getCategoria());
+        // Si la petición no trae categoría (por ejemplo, el formulario de Angular),
+        // se conserva la que el producto ya tenía en lugar de borrarla.
+        if (datos.getCategoria() != null) {
+            p.setCategoria(datos.getCategoria());
+        }
         asignarCategoria(p);
         return repo.save(p);
     }

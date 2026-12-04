@@ -1,0 +1,27 @@
+@use '../../../styles/variables' as v;
+
+.cabecera { display: flex; justify-content: space-between; align-items: center; }
+a.btn { text-decoration: none; display: inline-block; }
+
+.venta {
+  @include v.tarjeta;
+  margin-top: 12px;
+}
+
+.maestro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta { display: block; color: #64748b; font-size: 0.85rem; margin-top: 2px; }
+.derecha { display: flex; align-items: center; gap: 12px; }
+
+.detalle {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; }
+}
