@@ -4,29 +4,29 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.List;
 
-/**
- * CAPÍTULO 3 - GENERACIÓN Y VALIDACIÓN DEL TOKEN
- * Clase utilitaria JWT: firma con SecretKey, tiempo de expiración y lectura de claims.
- */
 @Component
 public class JwtUtil {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
 
     private final SecretKey key;
     private final long expirationMs;
 
     public JwtUtil(@Value("${app.jwt.secret}") String secret,
-                   @Value("${app.jwt.expiration-ms}") long expirationMs) {
+                   @Value("${app.jwt.expiration-ms:3600000}") long expirationMs) {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMs = expirationMs;
     }
 
-    /** Genera el token: sujeto = username, claim "rol", fecha de emisión y expiración, firmado con la clave. */
     public String generarToken(String username, String rol) {
         Date ahora = new Date();
         return Jwts.builder()
@@ -38,13 +38,25 @@ public class JwtUtil {
                 .compact();
     }
 
-    /** Valida firma y expiración. Imprime el motivo si el token es rechazado. */
+    public String generarToken(String username, List<String> roles) {
+        String rolPrincipal = (roles == null || roles.isEmpty()) ? "ROLE_USER" : roles.get(0);
+        Date ahora = new Date();
+        return Jwts.builder()
+                .subject(username)
+                .claim("rol", rolPrincipal)
+                .claim("roles", roles)
+                .issuedAt(ahora)
+                .expiration(new Date(ahora.getTime() + expirationMs))
+                .signWith(key)
+                .compact();
+    }
+
     public boolean esValido(String token) {
         try {
             extraerClaims(token);
             return true;
-        } catch (Throwable e) {
-            System.out.println(">>> JWT RECHAZADO: " + e.getClass().getName() + " - " + e.getMessage());
+        } catch (Exception e) {
+            log.debug("JWT rechazado: {} - {}", e.getClass().getSimpleName(), e.getMessage());
             return false;
         }
     }
@@ -53,7 +65,11 @@ public class JwtUtil {
         return extraerClaims(token).getSubject();
     }
 
-    private Claims extraerClaims(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+    public Claims extraerClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

@@ -1,14 +1,22 @@
-{
-  "properties": [
-    {
-      "name": "app.jwt.secret",
-      "type": "java.lang.String",
-      "description": "Clave secreta en Base64 para firmar los tokens JWT."
-    },
-    {
-      "name": "app.jwt.expiration-ms",
-      "type": "java.lang.Long",
-      "description": "Tiempo de expiración del token JWT en milisegundos."
-    }
-  ]
-}
+{"properties": [
+  {
+    "name": "app.jwt.secret",
+    "type": "java.lang.String",
+    "description": "Clave secreta en Base64 para firmar los tokens JWT."
+  },
+  {
+    "name": "app.jwt.expiration-ms",
+    "type": "java.lang.Long",
+    "description": "Tiempo de expiración del token JWT en milisegundos."
+  },
+  {
+    "name": "app.cookie.secure",
+    "type": "java.lang.String",
+    "description": "A description for 'app.cookie.secure'"
+  },
+  {
+    "name": "app.jwt.refresh-days",
+    "type": "java.lang.String",
+    "description": "A description for 'app.jwt.refresh-days'"
+  }
+]}

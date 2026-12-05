@@ -1,0 +1,130 @@
+/* You can add global styles to this file, and also import other style files */
+:root {
+  --marino: #12303f;
+  --marino-2: #1b4257;
+  --ambar: #f2a93b;
+  --fondo: #f3f6f7;
+  --superficie: #ffffff;
+  --texto: #17242e;
+  --suave: #5a6a75;
+  --borde: #dbe3e7;
+  --ok: #1f7a55;
+  --peligro: #b3382c;
+  --radio: 10px;
+  --fuente-titulo: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --fuente: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0d1a22;
+    --superficie: #14252f;
+    --texto: #e8eef1;
+    --suave: #9bacb6;
+    --borde: #27404e;
+    --marino: #0a1a23;
+    --ok: #4cc593;
+    --peligro: #ff8a7a;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 15px/1.5 var(--fuente); }
+h1, h2 { font-family: var(--fuente-titulo); margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.15rem; margin-bottom: 14px; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+
+/* ---------- Estructura ---------- */
+.shell { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.sidebar { background: var(--marino); color: #e8eef1; padding: 24px 18px; display: flex; flex-direction: column; gap: 28px; position: sticky; top: 0; height: 100vh; }
+.brand { font: 700 1.5rem var(--fuente-titulo); }
+.brand span, .login-panel h1 span { color: var(--ambar); margin-left: 4px; font-size: 0.7em; }
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar nav a { padding: 10px 12px; border-radius: 8px; color: #c5d3da; border-left: 3px solid transparent; }
+.sidebar nav a:hover { background: var(--marino-2); color: #fff; }
+.sidebar nav a.activo { background: var(--marino-2); color: #fff; border-left-color: var(--ambar); font-weight: 600; }
+.usuario { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
+.usuario small { color: #9bb0bb; }
+.contenido { padding: 32px clamp(16px, 4vw, 48px); display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.resumen { margin: 0; color: var(--suave); }
+.resumen strong { color: var(--texto); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+.panel { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; min-width: 0; }
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.maestro-detalle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.filtros input[type='search'] { flex: 1 1 220px; }
+.tabla-scroll { overflow-x: auto; }
+
+/* ---------- Formularios ---------- */
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 0.9rem; }
+input, select, textarea { font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 9px 11px; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--marino-2); }
+.check { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+.check input { width: auto; }
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+.linea { grid-template-columns: 2fr 1fr auto; }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+.error { color: var(--peligro); margin: 0; font-size: 0.88rem; }
+.ok { color: var(--ok); margin: 0; font-size: 0.9rem; }
+.vacio { color: var(--suave); margin: 0; padding: 12px 0; }
+.ayuda { color: var(--suave); font-size: 0.85rem; margin: 0; }
+code { background: var(--fondo); padding: 1px 6px; border-radius: 5px; }
+
+.btn { font: 600 0.92rem var(--fuente); background: var(--marino); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; transition: background 0.15s; }
+.btn:hover:not(:disabled) { background: var(--marino-2); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: inherit; border: 1px solid var(--borde); }
+.btn-ghost:hover:not(:disabled) { background: rgba(127, 150, 163, 0.15); }
+.sidebar .btn-ghost { color: #e8eef1; border-color: #35566a; }
+.btn-peligro { background: transparent; color: var(--peligro); border: 1px solid var(--peligro); padding: 5px 10px; font-size: 0.82rem; }
+.btn-peligro:hover:not(:disabled) { background: var(--peligro); color: #fff; }
+
+/* ---------- Tablas ---------- */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; font-size: 0.82rem; color: var(--suave); padding: 8px 10px; border-bottom: 2px solid var(--borde); }
+td { padding: 10px; border-bottom: 1px solid var(--borde); }
+tbody tr:hover { background: rgba(127, 150, 163, 0.08); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.stock { display: inline-block; min-width: 2.2em; text-align: center; padding: 1px 8px; border-radius: 99px; background: rgba(31, 122, 85, 0.14); color: var(--ok); font-weight: 600; }
+.stock.bajo { background: rgba(179, 56, 44, 0.14); color: var(--peligro); }
+
+/* ---------- Ventas: lista y ticket ---------- */
+.lista-ventas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+.lista-ventas button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; font: inherit; color: inherit; background: var(--fondo); border: 1px solid var(--borde); border-left: 4px solid transparent; border-radius: 8px; padding: 10px 12px; cursor: pointer; text-align: left; }
+.lista-ventas button:hover { border-color: var(--marino-2); }
+.lista-ventas button.activo { border-left-color: var(--ambar); background: var(--superficie); font-weight: 600; }
+.lista-ventas small { display: block; color: var(--suave); font-weight: 400; }
+.lista-ventas strong { font-variant-numeric: tabular-nums; }
+.ticket { font-family: 'Courier New', ui-monospace, monospace; border-style: dashed; border-width: 2px; }
+.ticket h2 { font-family: 'Courier New', ui-monospace, monospace; }
+.ticket th, .ticket td { font-family: inherit; }
+.ticket-fecha { color: var(--suave); margin: -8px 0 12px; }
+.ticket-total { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 0; padding-top: 12px; border-top: 2px dashed var(--borde); font-size: 1.1rem; }
+.ticket-total strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Login ---------- */
+.login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-panel { background: var(--marino); color: #fff; padding: clamp(32px, 8vw, 96px); display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+.login-panel h1 { font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; }
+.login-panel .lead { margin: 0; color: #b8cad3; font-size: 1.1rem; max-width: 30ch; }
+.login-form { align-self: center; justify-self: center; width: min(380px, 90%); padding: 32px 0; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .usuario { margin-top: 0; margin-left: auto; flex-direction: row; align-items: center; gap: 10px; }
+  .usuario small { display: none; }
+  .dos-columnas, .maestro-detalle, .login { grid-template-columns: 1fr; }
+  .login-panel { padding: 40px 24px; }
+  .linea { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
