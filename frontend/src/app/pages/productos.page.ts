@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -40,7 +41,12 @@ import { CategoriaService, ProductoService } from '../core/tienda.services';
                     <td>{{ p.categoria?.nombre || '—' }}</td>
                     <td class="num">{{ p.precio | currency: 'PEN' : 'S/ ' }}</td>
                     <td class="num"><span class="stock" [class.bajo]="p.stock < 10">{{ p.stock }}</span></td>
-                    @if (auth.esAdmin()) { <td><button type="button" class="btn btn-peligro" (click)="eliminar(p)">Eliminar</button></td> }
+                    @if (auth.esAdmin()) {
+                      <td>
+                        <button type="button" class="btn" (click)="editar(p)">Editar</button>
+                        <button type="button" class="btn btn-peligro" (click)="eliminar(p)">Eliminar</button>
+                      </td>
+                    }
                   </tr>
                 }
               </tbody>
@@ -50,7 +56,7 @@ import { CategoriaService, ProductoService } from '../core/tienda.services';
       </section>
 
       <section class="panel">
-        <h2>Nuevo producto</h2>
+        <h2>{{ editandoId() === null ? 'Nuevo producto' : 'Editar producto' }}</h2>
         <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
           <label>Nombre <input formControlName="nombre" /></label>
           @if (form.controls.nombre.invalid && form.controls.nombre.touched) { <p class="error">Escribe un nombre (mínimo 2 caracteres).</p> }
@@ -68,7 +74,10 @@ import { CategoriaService, ProductoService } from '../core/tienda.services';
             </select>
           </label>
           @if (form.controls.categoriaId.invalid && form.controls.categoriaId.touched) { <p class="error">Elige una categoría.</p> }
-          <button class="btn" type="submit">Guardar producto</button>
+          <button class="btn" type="submit">{{ editandoId() === null ? 'Guardar producto' : 'Actualizar producto' }}</button>
+          @if (editandoId() !== null) {
+            <button class="btn" type="button" (click)="cancelar()">Cancelar edición</button>
+          }
         </form>
       </section>
     </div>
@@ -86,6 +95,7 @@ export class ProductosPage implements OnInit {
   readonly error = signal('');
   readonly texto = signal('');
   readonly soloBajo = signal(false);
+  readonly editandoId = signal<number | null>(null);
 
   readonly form = this.fb.group({
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.minLength(2)]),
@@ -128,6 +138,23 @@ export class ProductosPage implements OnInit {
     this.api.stockBajo(10).subscribe({ next: this.mostrar, error: this.fallo });
   }
 
+  editar(p: Producto): void {
+    if (p.id == null) return;
+    this.error.set('');
+    this.editandoId.set(p.id);
+    this.form.reset({
+      nombre: p.nombre,
+      precio: Number(p.precio),
+      stock: p.stock,
+      categoriaId: p.categoria?.id ?? null,
+    });
+  }
+
+  cancelar(): void {
+    this.editandoId.set(null);
+    this.form.reset({ nombre: '', precio: 0, stock: 0, categoriaId: null });
+  }
+
   guardar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -135,9 +162,12 @@ export class ProductosPage implements OnInit {
     }
     const v = this.form.getRawValue();
     const producto: Producto = { nombre: v.nombre, precio: v.precio, stock: v.stock, categoria: { id: v.categoriaId!, nombre: '' } };
-    this.api.crear(producto).subscribe({
+    const id = this.editandoId();
+    const peticion = id === null ? this.api.crear(producto) : this.api.actualizar(id, producto);
+    peticion.subscribe({
       next: () => {
-        this.form.reset({ nombre: '', precio: 0, stock: 0, categoriaId: null });
+        this.error.set('');
+        this.cancelar();
         this.cargar();
       },
       error: () => this.error.set('No se pudo guardar el producto.'),
@@ -147,8 +177,19 @@ export class ProductosPage implements OnInit {
   eliminar(p: Producto): void {
     if (p.id == null) return;
     this.api.eliminar(p.id).subscribe({
-      next: () => this.cargar(),
-      error: () => this.error.set('No tienes permiso para eliminar este producto.'),
+      next: () => {
+        this.error.set('');
+        this.cargar();
+      },
+      error: (e: HttpErrorResponse) => {
+        if (e.status === 409) {
+          this.error.set('No se puede eliminar: el producto tiene ventas registradas.');
+        } else if (e.status === 403) {
+          this.error.set('No tienes permiso para eliminar este producto.');
+        } else {
+          this.error.set('No se pudo eliminar el producto.');
+        }
+      },
     });
   }
 }

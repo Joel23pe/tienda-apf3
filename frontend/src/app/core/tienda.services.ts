@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Categoria, NuevaVenta, Producto, Venta } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -39,11 +39,17 @@ export class ProductoService {
   }
 
   valorInventario(): Observable<number> {
-    return this.http.get<number>('/api/productos/valor-inventario');
+    return this.http
+      .get<{ valorTotal: number }>('/api/productos/valor-inventario')
+      .pipe(map((r) => Number(r.valorTotal ?? 0)));
   }
 
   crear(producto: Producto): Observable<Producto> {
     return this.http.post<Producto>('/api/productos', producto);
+  }
+
+  actualizar(id: number, producto: Producto): Observable<Producto> {
+    return this.http.put<Producto>(`/api/productos/${id}`, producto);
   }
 
   eliminar(id: number): Observable<void> {
